@@ -1,4 +1,4 @@
 interface:
-  display_name: "Ship-it 心法"
+  display_name: "Ship-it"
   short_description: "Deliver project changes with evidence for each requirement"
   default_prompt: "Use $ship-it to finish this change and verify each acceptance criterion."

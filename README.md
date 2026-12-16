@@ -1,22 +1,46 @@
-# Engineer
+# Engineering
 
-我的跨專案工程心法與實作技能。
+Engineering principles and skills for coding agents that work across projects.
 
-## [Ship-it 心法](skills/ship-it/SKILL.md)
+## [Ship-it](skills/ship-it/SKILL.md)
 
-用最少必要的複雜度解決真正的問題，以符合風險的成本證明結果，並為錯誤保留復原的能力。
+Solve the real problem with the least complexity it needs, prove the result at a cost that matches the risk, and keep a way to recover from mistakes.
 
-十條原則涵蓋需求釐清、根因調查、設計取捨、驗證與交付。依任務風險選用，專案的必要檢查仍須保留。
+Ten principles cover clarifying requirements, investigating root causes, weighing design trade-offs, verification and delivery. Apply them according to the risk of the task. A project's own required checks still apply.
 
-### 在 Codex 使用
+### Install
 
-在 repo 根目錄執行以下指令，將技能連結到個人目錄。若已有同名技能，請改用下方的完整路徑方式。
+Clone the repo, then link the skill into your personal skills directory from the repo root. If you already have a skill with the same name, use the full path method below instead.
+
+```sh
+git clone https://github.com/james1239090/engineering.git
+cd engineering
+```
+
+Claude Code:
+
+```sh
+mkdir -p "$HOME/.claude/skills"
+ln -s "$PWD/skills/ship-it" "$HOME/.claude/skills/ship-it"
+```
+
+Codex:
 
 ```sh
 mkdir -p "$HOME/.agents/skills"
 ln -s "$PWD/skills/ship-it" "$HOME/.agents/skills/ship-it"
 ```
 
-在新工作階段中呼叫技能，例如「$ship-it 修正匯出遺漏資料的問題，先重現，再驗證修正，做到本機測試通過為止。」
+### Use
 
-如果其他外掛也提供同名技能，可以直接指定檔案，例如「請依照 ~/Developer/engineer/skills/ship-it/SKILL.md 的 Ship-it 心法完成這個功能。」
+Start a new session and call the skill with `/ship-it` in Claude Code or `$ship-it` in Codex. For example:
+
+> $ship-it Fix the export that drops rows. Reproduce it first, then verify the fix, and stop once local tests pass.
+
+If another plugin provides a skill with the same name, point to the file directly:
+
+> Follow the Ship-it principles in /path/to/engineering/skills/ship-it/SKILL.md to finish this feature.
+
+## Licence
+
+[MIT](LICENSE)

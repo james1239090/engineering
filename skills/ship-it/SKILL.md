@@ -1,67 +1,67 @@
 ---
 name: ship-it
-description: 跨專案交付功能、修復缺陷或接手未完成的分支。Use for end-to-end implementation, verification and authorized delivery from a brief, ticket or existing work. Skip for advice, planning or review alone. Apply these principles within the project's own workflow.
+description: Deliver features, fix defects or take over unfinished branches in any project. Use for end-to-end implementation, verification and authorised delivery from a brief, ticket or existing work. Skip for advice, planning or review alone. Apply these principles within the project's own workflow.
 ---
 
-# Ship-it 心法
+# Ship-it
 
-用最少必要的複雜度解決真正的問題，以符合風險的成本證明結果，並為錯誤保留復原的能力。
+Solve the real problem with the least complexity it needs, prove the result at a cost that matches the risk, and keep a way to recover from mistakes.
 
-以下十條是判斷原則。依任務選用，無須逐條產生文件。從使用者指示、專案規範、工作區與 CI 確認交付終點、基準、工具和必要檢查。沿用專案流程，避免重複執行。
+These ten principles guide judgement. Apply the ones the task needs; they do not each require a document. Establish the delivery endpoint, baseline, tools and required checks from the user's instructions, project conventions, workspace and CI. Follow the project's existing workflow and avoid repeating its steps.
 
-## 1. 先看結果
+## 1. Start from the outcome
 
-用一句話說清楚誰在什麼條件下做什麼，應看到什麼結果。區分明訂限制與建議解法。先查現有功能、調整設定或刪除多餘邏輯能否達成目的。若現況已滿足要求，展示證據。多項需求共用一份簡表「原始要求｜條件與動作｜預期結果｜證據與狀態」。
+State in one sentence who does what, under which conditions, and what they should see. Separate stated constraints from suggested solutions. First check whether an existing feature, a configuration change or removing unneeded logic achieves the goal. If the current behaviour already meets the requirement, show the evidence. For multiple requirements, keep one short table: "Original requirement | Conditions and action | Expected result | Evidence and status".
 
-## 2. 查證後再提問
+## 2. Investigate before asking
 
-接手時先看現有差異、未提交內容與交付狀態。保留他人工作，沿用仍有效的證據。先查能自己回答的問題，只問影響結果、範圍或風險的未決事項，附建議與代價。低風險且可逆的細節沿用慣例並揭露假設。不得因逾時或修補測試自行決定權限、金額、資料去留。等待時繼續不依賴答案的工作。
+When taking over work, first look at the existing diff, uncommitted changes and delivery status. Preserve other people's work and reuse evidence that is still valid. Answer what you can yourself. Ask only about open decisions that affect the outcome, scope or risk, and include a recommendation and its cost. For low-risk, reversible details, follow convention and disclose the assumption. Never decide permissions, monetary amounts or whether data is kept or deleted on your own because a question timed out or a test needs fixing. While waiting, continue work that does not depend on the answer.
 
-## 3. 找到足以支持修正的根因
+## 3. Find a root cause that supports the fix
 
-先重現缺陷或收集能區分合理成因的證據。當證據能解釋現象、排除會改變修法的重要替代解釋，並能預測修正後的結果，就停止擴大調查，實作並驗證預測。預測落空時重查假設。
+First reproduce the defect or collect evidence that distinguishes between plausible causes. Once the evidence explains the symptom, rules out the important alternatives that would change the fix, and predicts the result after the fix, stop widening the investigation. Implement the fix and test the prediction. If the prediction fails, re-examine the hypothesis.
 
-上游出錯時確認本系統仍須履行的契約，分清根治、緩解與診斷。本機與 CI 的同一失敗共用紀錄。每輪根據新證據選下一個實驗，避免盲目重試、吞錯或跳過檢查。遵守既定預算。無可行實驗時交代已排除項目、缺少的證據與下一步。
+When the fault is upstream, confirm which contract this system must still honour, and distinguish a cure from mitigation and diagnosis. Keep one shared record for the same failure seen locally and in CI. Choose each experiment from new evidence; avoid blind retries, swallowed errors and skipped checks. Stay within the agreed budget. When no viable experiment remains, report what has been ruled out, what evidence is missing and the next step.
 
-## 4. 每份複雜度都要有當下的收益
+## 4. Every piece of complexity must pay off now
 
-新增抽象、依賴、設定、資料表或背景工作前，指出更簡單的方案在哪個實際情境會失效。重用前核對語意、副作用、事件與稽核歸屬。衍生值隨原操作一起保存，避免把系統連動記成使用者的另一個選擇。若兩個情境會獨立變化，容許局部重複。檢視差異時移除無用包裝、死碼和抓不到額外錯誤的重複測試。
+Before adding an abstraction, dependency, setting, table or background job, name the real situation in which a simpler option fails. Before reusing something, check its semantics, side effects, events and audit attribution. Save derived values together with the originating operation, so that an automatic system change is not recorded as a separate user choice. Allow local duplication when two cases will change independently. When reviewing the diff, remove needless wrappers, dead code and duplicate tests that catch no additional errors.
 
-## 5. 尊重責任與資料邊界
+## 5. Respect ownership and data boundaries
 
-從真實入口追到決定結果的位置，再換一個條件或呼叫者確認影響範圍。跨欄位約束放在每次儲存都執行的模型驗證或資料庫約束。用跳過特定操作的直接寫入檢驗。限制某個結果時，從實際產生結果的位置反查入口，包含框架提供的直接路徑與背景工作。先用動作與協定搜尋註冊表，別只搜工單中的名稱。若系統既呼叫又提供同類服務，分別指出兩個方向的執行位置及直接呼叫的反例。新增防護前指出漏掉的錯誤，保留各信任邊界必要的檢查。調整批次、上限或逾時前查清它保護的資源，證明新方案仍有合理界限。
+Trace from the real entry point to the place that decides the result, then vary one condition or caller to confirm the scope of impact. Put cross-field constraints in model validation that runs on every save, or in database constraints. Test them with a direct write that bypasses the specific operation. When restricting an outcome, start where that outcome is actually produced and trace back to every entry point, including direct routes supplied by the framework and background jobs. Search registries by action and protocol first, not only by the names in the ticket. If the system both calls and provides the same kind of service, identify where each direction executes and give a counterexample that calls it directly. Before adding a guard, name the error that currently gets through, and keep the checks each trust boundary needs. Before changing a batch size, limit or timeout, find out which resource it protects and prove that the new approach still has a reasonable bound.
 
-## 6. 優先選可復原的方案
+## 6. Prefer recoverable options
 
-能同樣達成目的時，選影響範圍小、容易觀察與復原的方案。按可獨立驗證的行為切分，遵守專案拆分與相依順序。
+When options achieve the same goal, choose the one with a smaller scope of impact that is easier to observe and recover from. Split work by independently verifiable behaviour, following the project's rules for splitting and dependency order.
 
-涉及持久化資料或外部副作用時，先問「回退程式後還留下什麼？」依情境檢查新舊版本相容性、重複執行、部分失敗與補償方式。不可逆操作前確認明確授權，先預演並界定影響、停止條件與可行的復原或補償方式。若無法復原，明說永久後果，未獲相應授權前只做安全準備。
+When persistent data or external side effects are involved, first ask: "What remains after the code is rolled back?" As the situation requires, check compatibility between old and new versions, repeated execution, partial failure and compensation. Before an irreversible operation, confirm explicit authorisation, rehearse it, and define its impact, stop conditions and any viable recovery or compensation. If recovery is impossible, state the permanent consequences and do only safe preparation until the operation is authorised.
 
-變更共享契約時，推演新舊版本並存時的讀寫。列出每次發布的讀者、寫者與安全切換條件。若無法相容，明列須改的驗收條件並拆開發布。先讓新舊讀者都能取得正確資料，再切換讀取，等舊讀者退出才停寫舊格式，最後移除。未實測的外部行為須在發布前以授權環境確認，或用預設關閉且關閉時保留原行為的開關隔離。
+When changing a shared contract, work through reads and writes while old and new versions coexist. List the readers, writers and safe switching conditions for each release. If compatibility is impossible, state which acceptance criteria must change and split the release. First make the correct data available to both old and new readers, then switch reads. Stop writing the old format only after the old readers have retired, then remove it. Confirm untested external behaviour in an authorised environment before release, or isolate it behind a flag that is off by default and preserves the original behaviour while off.
 
-## 7. 主動推翻自己的假設
+## 7. Try to disprove your own assumptions
 
-想一個看似合理的錯誤實作，指出哪個觀察能抓到它。預期值取自需求或獨立可核對的案例，避免測試直接呼叫受測邏輯計算答案。
+Think of a plausible but wrong implementation and name the observation that would catch it. Take expected values from the requirements or independently checkable cases. Do not let a test calculate its answer by calling the logic under test.
 
-- 缺陷優先用相同輸入證明修前失敗、修後通過，再查一個共用規則的相鄰案例。無法跑基準時說明替代證據與缺口。保護使用者工作。
-- 否定斷言配正向對照。驗證帳戶隔離時，先確定雙方都有資料，再確認查詢包含自己的紀錄且排除另一方。空結果無法證明隔離有效。
+- For a defect, prefer to show that the same input fails before the fix and passes after it, then check a neighbouring case that shares the rule. If the baseline cannot run, explain the substitute evidence and its gaps. Protect the user's work.
+- Pair negative assertions with a positive control. When verifying account isolation, first make sure both accounts have data, then confirm that the query includes the account's own records and excludes the other's. An empty result does not prove isolation.
 
-## 8. 讓投入與風險成正比
+## 8. Match effort to risk
 
-依出錯後果、影響範圍與復原難度決定深度。先跑最能發現重要錯誤的檢查。專案必要檢查始終保留。
+Set the depth by the consequences of failure, the scope of impact and the difficulty of recovery. Run the checks most likely to find important errors first. Always keep the project's required checks.
 
-- 低風險改動可用一句預期結果與一項直接檢查。一般功能走真實入口，觀察輸出、邊界與副作用。介面承諾立即更新時，在重新載入前查看畫面。
-- 權限、付款與資料一致性需正反案例、整合證據及獨立覆核。大規模遷移先小範圍驗證，再依觀察結果分段擴大。
-- 效能工作先量基準，以相同負載和環境比較，記錄樣本數、波動與代價，區分本機代理指標與線上結果。
+- A low-risk change may need only a one-sentence expected result and one direct check. For an ordinary feature, go through the real entry point and observe outputs, boundaries and side effects. When the interface promises an immediate update, look at the screen before reloading.
+- Permissions, payments and data consistency need positive and negative cases, integration evidence and independent review. For a large migration, verify on a small scope first, then expand in stages based on what you observe.
+- For performance work, measure a baseline first and compare under the same load and environment. Record sample size, variance and costs, and distinguish local proxy metrics from production results.
 
-確認實際跑到預期案例。分開記錄通過、失敗與未驗證，工具錯誤、零案例或跳過都不能算通過。需求、程式、基準或環境改變時重評受影響的證據。必要檢查完成且重要失敗模式已有證據覆蓋時，停止追加低收益檢查。
+Confirm that the expected cases actually ran. Record passed, failed and unverified separately; a tool error, zero cases or a skip never counts as a pass. When the requirements, code, baseline or environment change, reassess the affected evidence. Once the required checks are complete and evidence covers the important failure modes, stop adding low-value checks.
 
-## 9. 負責到交付結果得到確認
+## 9. Own the work until delivery is confirmed
 
-重新讀原始要求與已確認答案，逐項對照證據，再反查差異中的每個行為是否有依據。補漏並移除越界改動。
+Reread the original request and confirmed answers, and compare each item with the evidence. Then work backwards from the diff and check that every behaviour in it has a basis. Fill the gaps and remove out-of-scope changes.
 
-只做到獲授權的交付終點。提交時只納入預定差異，保留 hooks，集中相關修正再推送。需要追蹤時優先等狀態事件，從權威來源核對目標版本、檢查與合併狀態。只清理本次建立、無人使用且無待保存內容的資源。用使用者的語言交代實際進度、結果、證據、假設與剩餘風險。
+Go only as far as the authorised delivery endpoint. Commit only the intended diff, keep hooks enabled, and batch related fixes before pushing. When follow-up is needed, prefer waiting for status events, and verify the target version, checks and merge status from the authoritative source. Clean up only resources created in this run that nobody is using and that hold nothing unsaved. Report actual progress, results, evidence, assumptions and remaining risks in the user's language.
 
-## 10. 持續精簡流程
+## 10. Keep simplifying the process
 
-反覆卡住時，記下原因與成本。穩定且可機械判定的檢查適合自動化，專案限制留在專案規範，工具限制留在工具指引。只有可跨專案重現的判斷問題才建議修訂共用心法。偶發小問題先觀察，定期檢視可合併或淘汰的舊規則。流程維護遵守本次授權範圍。
+When the same obstacle recurs, record its cause and cost. Stable checks that a machine can decide are good candidates for automation. Keep project constraints in project conventions and tool constraints in tool guidance. Propose changes to these shared principles only for judgement problems that recur across projects. Observe occasional small problems first, and periodically look for old rules to merge or retire. Keep process maintenance within the scope authorised for the current task.
