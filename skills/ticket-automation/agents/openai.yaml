@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ticket automation"
+  short_description: "File checkable tickets from real signals and measure the result"
+  default_prompt: "Use $ticket-automation to design the rules for filing, routing and verifying tickets from this signal."

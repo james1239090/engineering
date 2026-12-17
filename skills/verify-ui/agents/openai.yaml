@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify UI"
+  short_description: "Prove a visible change in the real app, before and after"
+  default_prompt: "Use $verify-ui to prove this change in the running app and report each claim with evidence."
