@@ -10,7 +10,7 @@ Engineering principles and skills for coding agents that work across projects.
 | [Verify UI](skills/verify-ui/SKILL.md) | Prove a visible change in the real app, with claims first and a before/after pair |
 | [Ticket automation](skills/ticket-automation/SKILL.md) | Turn monitoring signals into checkable tickets, hand them over and measure the result |
 
-Each skill is ten principles. Apply them according to the risk of the task. A project's own required checks still apply, and the skills bring no scripts: they work with the tools the project already has.
+Each skill is a short set of principles. Apply them according to the risk of the task. A project's own required checks still apply, and the skills bring no scripts: they work with the tools the project already has.
 
 ## Install
 

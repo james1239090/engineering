@@ -5,46 +5,34 @@ description: Prove a user-visible change in the real running app, with claims wr
 
 # Verify UI
 
-Show that the change does what it claims in the real app, that the old code did not, and that nothing nearby broke.
+Show that the change does what it claims in the real app, and that the old code did not.
 
-These ten principles guide judgement and work with any browser driver. Apply the ones the task needs. Take the start command, login method, test data and required checks from the project.
+Take the start command, login method, test data and required checks from the project.
 
 ## 1. Choose the proof from the symptom
 
-Start from what the reporter saw, not from which files the diff touches. A wrong number, a missing card or an error message needs proof in the browser, even when the fix is in a model. A write needs the successful response and the saved record. A change meant to send fewer or earlier requests needs a request count and timings, because the screen looks the same. A change that nobody can see or trigger from a screen needs a test instead.
+Start from what the reporter saw, not from which files the diff touches. A wrong number or an error message needs proof in the browser, even when the fix is in a model. A write needs the saved record. A change meant to send fewer or earlier requests needs a request count and timings, because the screen looks the same. If nobody can see or trigger the change from a screen, write a test instead.
 
 ## 2. Write the claims before opening the browser
 
-List what must be true, one observable result per claim, with the user, the state and the action. Tie each claim to the step that proves it. Report each one as confirmed, refuted or unchecked. A claim whose step never ran is unchecked, never confirmed. Claims written after seeing the screen tend to describe whatever the screen shows.
+List one observable result per claim, with the user, the state and the action, and tie each claim to the step that proves it. Claims written after seeing the screen tend to describe whatever the screen shows.
 
-## 3. Start from what is already known
+## 3. Show the old code failing the same claim
 
-Before exploring, read the route definitions, the selectors and labels in the changed files, the exact names of the requests they send, and any existing browser test that reaches the screen. Reuse its route, login and data setup. Explore the page only for what the code cannot answer. A guessed selector or request name usually costs a full timeout before it tells you anything.
+A screenshot of the new code proves only that the screen renders. Run the new code first, because a failure there already settles the verdict. Then revert only the changed logic to the commit the branch started from, and repeat with equivalent data, the same viewport and the same path. If the old code does not show the problem, the claim about the bug is wrong.
 
-## 4. Show the old code failing the same claim
+Prove which version each run used with a bundle hash or another build marker. If the marker does not change, or this flow never loads the changed code, there is no proof. Wait for the rebuild signal, not a fixed time. Protect uncommitted work before reverting, let only one run change the working tree at a time, and confirm that the change is back afterwards.
 
-A screenshot of the new code proves only that the screen renders. Run the new code first, because a failure there already settles the verdict. Then revert only the changed logic to the commit the branch started from, and show the old behaviour with the same data, viewport and path. Restore the change and confirm that it is back. If the old code does not show the problem, the claim about the bug is wrong; investigate that before going further.
+## 4. Read the code first, then create the state
 
-## 5. Prove which code was running
+Take the route, selectors and request names from the code and existing browser tests. Explore the page only for what they cannot answer. Set up records, permissions and flags with a repeatable script that returns the login and identifiers later steps use. Assert only values that script wrote or captured, because a name already on the page holds only on your machine. Never create evidence by writing to production.
 
-Before trusting either result, confirm that the app served the version you meant to test. Compare bundle hashes or another build marker, and make sure the changed code is in a part this flow loads. If the marker does not change between before and after, there is no proof. Wait for the rebuild signal instead of sleeping for a fixed time, which can capture whichever version happens to be loaded.
+## 5. Follow the result to where it is saved and seen
 
-## 6. Create the state you need
+A success message shows only what the interface believes. Check the response for errors, then the stored record, then the screen after a reload. If the interface promises an immediate update, capture it before the reload too. For a refused action, confirm that nothing was saved.
 
-Set up records, permissions and flags with a repeatable script, and have it return the identifiers and login that later steps use. Assert only values the setup wrote or captured. A name or amount already on the page holds only on your machine. Never prepare data or submit forms against production to get evidence. Protect uncommitted work before reverting anything, and let only one verification run change a working tree at a time.
+A still proves a value only when that value is legible in the frame. Use video for motion. Pair "this does not appear" with a control that shows the check can find it when it exists. Keep customer data and credentials out of every capture.
 
-## 7. Follow a write to the saved result
+## 6. Report the verdict as it stands
 
-A success message shows what the interface believes. For a submit flow, check the response for errors, then check the stored record, then reload and look again. When the interface promises an immediate update, capture the screen before the reload as well. Cover at least one refused or failed path, and confirm that nothing was saved.
-
-## 8. Make the evidence show the claim
-
-A still proves a value only when that value is legible in the frame. Check that the relevant elements are inside the captured area, and capture after requests and animations have settled. Use video for motion and sequences, and stills for values. Pair "this does not appear" with a control that shows the check can find it when it exists. Keep private customer data and credentials out of every capture.
-
-## 9. Look for damage outside the claims
-
-Compare the same screens before and after for text that now wraps, elements that now scroll sideways, and shared components used elsewhere. List changed styles that no captured screen rendered as uncovered. Report each side effect separately from the verdict, then fix it or ask whether it was intended.
-
-## 10. Report the verdict as it stands
-
-Lead with pass or fail, then one line per claim with the evidence that supports it, then side effects and anything uncovered. When a step fails, read the failure frame before changing the step. Fix a wrong selector, but never loosen a claim to make the run pass. A failed claim is a result, not something to retry around. Keep the path to the screen and its setup for the next run, and leave out details that belong only to this change.
+Mark each claim confirmed, refuted or unchecked, with its evidence. A claim whose step never ran is unchecked. When a step fails, read the failure frame first. Fix a wrong selector, but never loosen a claim to make the run pass. Compare the before and after screens for damage outside the claims, such as wrapped text or new sideways scrolling, and list changed parts that no capture covered.
