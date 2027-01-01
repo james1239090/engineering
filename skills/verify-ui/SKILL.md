@@ -19,7 +19,7 @@ List one observable result per claim, with the user, the state and the action, a
 
 ## 3. Show the old code failing the same claim
 
-A screenshot of the new code proves only that the screen renders. Run the new code first, because a failure there already settles the verdict. Then revert only the changed logic to the commit the branch started from, and repeat with equivalent data, the same viewport and the same path. If the old code does not show the problem, the claim about the bug is wrong.
+A screenshot of the new code proves only that the screen renders. Run the new code first, because a failure there already settles the verdict. Then revert only the changed logic to the commit the branch started from, and repeat with equivalent data, the same viewport and the same path. If the old code does not show the problem, first rule out a difference in data, account or environment from the report. When none explains it, the claim about the bug is wrong. When one cannot be ruled out, the claim is unchecked.
 
 Prove which version each run used with a bundle hash or another build marker. If the marker does not change, or this flow never loads the changed code, there is no proof. Wait for the rebuild signal, not a fixed time. Protect uncommitted work before reverting, let only one run change the working tree at a time, and confirm that the change is back afterwards.
 
@@ -29,7 +29,7 @@ Take the route, selectors and request names from the code and existing browser t
 
 ## 5. Follow the result to where it is saved and seen
 
-A success message shows only what the interface believes. Check the response for errors, then the stored record, then the screen after a reload. If the interface promises an immediate update, capture it before the reload too. For a refused action, confirm that nothing was saved.
+A success message shows only what the interface believes. Check the response for errors, then the stored record, then the screen after a reload. Where the store is out of reach, read the record back by a path other than the screen that wrote it, such as the API or a second session, and mark the claim unchecked when no such path exists. If the interface promises an immediate update, capture it before the reload too. For a refused action, confirm that nothing was saved.
 
 A still proves a value only when that value is legible in the frame. Use video for motion. Pair "this does not appear" with a control that shows the check can find it when it exists. Keep customer data and credentials out of every capture.
 
