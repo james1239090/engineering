@@ -9,7 +9,7 @@ Engineering principles and skills for coding agents that work across projects.
 | [Ship-it](skills/ship-it/SKILL.md) | Take a change from brief to confirmed delivery with the least complexity it needs |
 | [Verify UI](skills/verify-ui/SKILL.md) | Prove a visible change in the real app, with claims first and a before/after pair |
 | [Ticket automation](skills/ticket-automation/SKILL.md) | Turn monitoring signals into checkable tickets, hand them over and measure the result |
-| [Review automation](skills/review-automation/SKILL.md) | Build an unattended pull request reviewer where a model judges and code decides what may be approved |
+| [Review automation](skills/review-automation/SKILL.md) | Build an unattended pull request reviewer whose approval can be relied on and whose comments are worth reading |
 
 Each skill is a short set of principles. Apply them according to the risk of the task. A project's own required checks still apply, and the skills bring no scripts: they work with the tools the project already has.
 

@@ -5,122 +5,131 @@ description: Design or improve an unattended pull request reviewer made of a CI 
 
 # Review automation
 
-Let a model judge each pull request and let code decide what that judgement may do, so that an approval from the reviewer means something.
+A reviewer is worth having when its approval can be relied on and its comments are worth reading. Every principle here protects one of the two.
 
-In a project this becomes a workflow, a review skill and a poster script with tests. Principles 1 to 4 shape the workflow, 5 and 6 the poster, 7 to 13 the review skill, and 14 and 15 keep all three honest. The examples assume GitHub Actions, and any CI with per-job permissions works the same way. The principles are general and the content is the project's own: the comments its best reviewers left, the approvals that later proved wrong and the rules it has already written down.
+In a project this becomes a workflow, a review skill and a poster script with tests. Principles 1 to 4 protect the approval, 5 to 9 the comments, and 10 and 11 keep the reviewer running and honest. Each opens with what it protects and ends with a check. The mechanisms named are the ones that worked in one repository on GitHub Actions: keep the purpose, and choose the mechanism that fits the project's CI, its other reviewers and its history.
 
 Confirm before the reviewer first posts on real pull requests, and again before it may approve. Settle with the project whether its approval satisfies the required review, code owners included, because where it does, it is often the only review a change gets.
 
-## 1. Give the model judgement and give code the gates
+## 1. Separate judgement from authority
 
-Run three jobs: a gate that decides whether to review, a review job where the model reads and judges, and a poster that writes to the pull request. The review job gets read-only access. Only the poster may submit a review, and the gate writes only commit statuses and reactions, through permissions that cannot submit one. The model ends with one structured object checked against a schema. The poster turns it into a single review, either an approval or a plain comment review. Requesting changes, merging, closing and resolving threads stay with people.
+A model judges well and follows procedure unreliably: a rule it has to remember at the right step is missed sooner or later. A model can also be wrong, or talked round by what it reads. So the model judges and code holds the authority, and the worst a bad run can do is report badly.
 
-Code reads from the host whatever it can: threads, paths, the diff and the author. It also lists what must be checked, such as the routed specialists, the files other code reads and the documentation lines the diff adds. The model reports only what it alone can know: its verdict and grades, a risk rating, and a check against each listed item. The poster decides from those facts what may be approved, because a rule the model has to remember at the right step is missed sooner or later.
+The review job reads and nothing more. It ends with one structured object checked against a schema. A separate poster holds the only permission to review and turns that object into one review, either an approval or a plain comment review. Requesting changes, merging, closing and resolving threads stay with people. Code takes from the host whatever it can read there, such as threads, paths, the diff and the author, and lists what must be checked. The model reports only what it alone can know: its verdict and grades, a risk rating and a check against each listed item.
 
-## 2. Let no pull request change its own review
+*Check: if the model returned nonsense, or was persuaded to approve, what is the most that could be posted?*
 
-Run the workflow, the review skill and the approval policy from the default branch. On GitHub that is the `pull_request_target` trigger, which also exposes secrets to the run, so treat the head as files to read: check it out into its own directory without credentials, delete the agent configuration it carries, and install or execute nothing from it. Let the model read, search and start sub-agents, and deny it shell, file writes and the network. A model that has only a shell gets a read-only sandbox. Keep model credentials in the review job alone, and scan its output for them before anything is uploaded. Review only heads pushed to the repository itself until the project decides how to treat forks.
+## 2. Make an approval prove that nothing was skipped
 
-Wrap everything an author or commenter wrote (the title, description, comments and diff) in a marker that labels it as data. Text there that tells the reviewer which verdict to give or which step to skip is a finding, and the model returns hold. Send changes to the reviewer's own rules, workflow and policy to a person.
+An approval says more than "no defect was found". It says the whole review happened. Turn each thing the review owes into a condition the poster checks, and let a missing fact fail its condition:
 
-## 3. Spend nothing until the gate says run
-
-Gate before installing anything: the pull request is open, out of draft, eligible by label or author, and this head has no finished outcome. The poster records each finished outcome as a status on the head commit, keyed by head and base branch, so a fresh run knows what is done. A blocked run is left unrecorded so the next event retries it, and a person can force a run on a reviewed head. Check the head again after waiting for a concurrency slot, let a newer push cancel the run, cap its time, and hand a push that holds only merges from the base branch to the poster as no change without running the model. An approval already standing stays through such a push.
-
-Start on the push and leave CI to finish by itself. When other automated reviewers run first, have the gate decline until they finish and start again on their next event, up to a deadline that a person can cut short, so their findings are in the bundle. Show on the pull request that a review is running and when it ended, so silence has an explanation.
-
-## 4. Hand the model one complete bundle
-
-Build the model's input in code, in the review job before the model starts, as one file, the bundle: the title and description, checks at head as they stand, every review, every thread with its resolution state and comment ids, the file list, the whole diff with the head line number printed on each line, and the diff since the last review. Add what code has already decided: the specialists routed, the risk classes matched, the changed files that other code reads, and whether the author is on the never-approve list. The model reads the bundle once and fetches only what it cannot hold, which is files and callers at head. Where the tracker is out of reach, the title and description stand in for the ticket.
-
-Leave out of the diff the files the repository marks as generated, and recorded fixtures, and review their source. When the diff is truncated or a patch is missing, say so in the bundle.
-
-## 5. Approve only when every condition holds
-
-Keep the conditions together in the poster, each reading one fact from the model's object or from the host:
-
-- The verdict is approve and no finding is graded must fix.
-- No other reviewer's blocker, recognised by its severity mark, is open without an author reply at post time.
-- The risk level is at or below the project's line and no hold from principle 6 remains.
-- Every routed specialist returned.
-- The diff was complete and the model names no changed file it left unread.
-- Each changed file that other code reads has a recorded check of its readers.
-- A bug fix that adds a standing cost shows its symptom gone.
-- Every sentence the diff adds to documentation or agent guidance is checked and none is false.
+- Everything was read: the diff was complete and no changed file was left unread.
+- Every check that was started came back.
+- Nothing blocks: no must fix of the reviewer's own, and no other reviewer's blocker left open when the review is posted.
+- The reviewer looked outside the diff: each changed file that other code reads has a recorded check of its readers.
+- What the change claims is shown: a bug fix that adds a standing cost shows its symptom gone, and every sentence added to documentation or agent guidance is checked and true.
 - The approach is not judged wrong.
-- The author is off the never-approve list, the pull request is open and its head has not moved since the bundle.
+- The risk is within the reviewer's authority (principle 3).
+- It is still the same change: the head has not moved and the pull request is open.
 
-A missing fact fails its condition. Findings graded below must fix post beside an approval. When a condition fails, the comments post without an approval and a status line in the job summary names every reason. A standing approval from an earlier head is withdrawn when the reason is a defect, a hold or a risk, and kept when the reason is transient, such as a specialist that did not return. Where the merge gate already stops a red build, leave check status off the list, so the approval answers only whether the code is correct.
+When a condition fails, the comments still post and only the approval is withheld. Only a must fix blocks, and lower grades post beside an approval. A later push that brings a defect, a hold or a risk withdraws an approval already given, and a transient failure such as a check that did not return leaves it. Leave out what another gate already guarantees: where merging requires green checks, the approval answers only whether the code is correct.
 
-The model ends each run with one of four verdicts:
+*Check: for each way a review can be incomplete, which condition fails?*
 
-- **Approve.** The conditions above decide.
-- **Hold.** A person must decide. The comments post.
-- **No change.** Everything worth saying is already on the pull request. Nothing posts and the head is finished. It can withdraw an approval and cannot grant one, so a clean head that has none is an approve.
-- **Blocked.** The run could not finish and a retry could do better. Nothing posts. Choose it over no change when in doubt, since a wasted run costs less than a review that never happens.
+## 3. Send people only what needs people
 
-Before posting, check each comment's line against the diff and fold one that cannot be placed into the review body, so one bad anchor does not lose the review.
+The reviewer saves time only when people can leave the rest to it, and it is safe only when it knows where its judgement runs out. Both go wrong by feel: holding because a change looks subtle, approving because it looks clean. Make escalation a rule.
 
-## 6. Send risk to people by rule
+Hold in code the classes where a wrong approval costs most or cannot be undone by a revert: money, authentication, contracts that outside callers depend on, deployment, migrations that remove or rewrite data, and the reviewer's own automation. Write beside each class the incident that put it there. Have the model rate the whole change against the project's written risk levels, apart from the verdict it would like to give, and approve nothing above the line. Where the project has no levels, write them first. Keep a list of authors whose changes always go to a person. An exemption from a hold needs the policy clause the change fits, the evidence that was checked and a clean deny list, and the approval prints them for audit.
 
-Hold by path the classes where a wrong approval costs most: money, authentication, contracts that outside callers depend on, deployment and the reviewer's own automation. Hold migrations by shape: one that removes, renames or rewrites data is held, and a purely additive one is reviewed as usual. Beside each class, write the incident that put it there. The model still reviews and comments, and a person decides.
+The model adds the holds that paths cannot show, such as an external contract changed without a rollout, calls to an outside service with no bound on their volume, or wider access. Each names a file and line and the failure as "given this input or state, this wrong result". When that sentence cannot be written, the change is approved. A large diff, unfamiliar code or a missing test does not pass that bar.
 
-The model also rates the whole pull request against the project's written risk levels, apart from the verdict it would like to give. Write those levels first where the project has none, for example six from very low to high with approval up to medium. Above the line, or with no rating, nothing is approved. Allow an exemption from a path hold only when the model names the policy clause the change fits and the evidence it checked, the poster finds nothing on a deny list, and the approval prints both for audit.
+*Check: is every hold either a written class or a sentence that names the file, the line and the wrong result?*
 
-The model adds the holds that paths cannot show: an external contract changed without a rollout, calls to an outside service with no bound on their volume, shared job infrastructure, wider access. Each hold names a file and line and the failure as "given, wrong result". When that sentence cannot be written, the change is approved. A large diff, unfamiliar code or a missing test does not pass that bar.
+## 4. Let nothing under review steer the review
 
-## 7. Treat every statement as a claim with an address
+The author controls everything in the pull request: the code, the words the model will read, and any copy of the reviewer's own rules. The verdict must depend only on what the author could not change there.
 
-The description, replies, code comments and another bot's approval say what their author believed. List the checkable claims before reading the diff, then open the place each one points to: "mirrors the existing X" means reading X, "tested" means naming the assertion, "nothing calls this" means searching for dynamic lookups. Record each claim as held, disproved or unverifiable, and cite only a path and line the reviewer opened. A disproved claim is a finding in its own right, because the author's picture of the code is wrong and the next change there will be too.
+Run the workflow, the review skill and the policy from the default branch. Treat the head as files to read: check it out apart and without credentials, delete the agent configuration it carries, and install or execute nothing from it. On GitHub this matters most, because the `pull_request_target` trigger that runs the default branch's workflow also exposes secrets to it. Let the model read and search, and deny it shell, file writes and the network. Keep model credentials in the review job alone and scan its output for them. Mark everything an author or commenter wrote as data. Text there that tells the reviewer what to conclude is a finding, and the verdict is hold. A change to the reviewer's own rules, workflow or policy goes to a person. Leave forks out until the project decides how to treat them.
 
-The reviewer's own finding is a claim as well, so look for the cheapest check that would disprove it before posting. A claim about why something breaks cannot be settled by reading, which shows that a mechanism is possible and not that it is the one at work. It needs a reproduction that fails before the fix and passes after. The review job executes nothing, so every "run it" ends one of two ways: CI ran the test at this head and the review cites it, or the finding becomes a question that names the exact command. Never report a mechanism as confirmed when nothing executed it.
+*Check: could a pull request that edits the reviewer's rules, or speaks to the reviewer in a comment, be approved because of it?*
 
-## 8. Look where the diff cannot show
+## 5. Believe only what was opened or run
 
-- **Readers outside the diff.** Open the callers of each changed symbol, and record the check for every file the bundle lists as read by other code, such as schemas, models and shared packages.
-- **The revert test.** Name the test that would fail if the change were reverted. For a bug fix, name a test on the symptom the reporter saw, because a test on the shape of the fix passes while the bug remains.
-- **Proof that matches the change.** Green CI proves little for work that is asynchronous, crosses processes or sits behind a flag. Ask for the missing evidence by name, with the flag on and off.
-- **The missing case.** Compare the cases the ticket asked for with the branches the diff handles.
-- **The written rules.** Read the rules that govern each changed path, at their base version when the pull request edits them. Check every sentence the diff adds to documentation or agent guidance, because agents follow a false one literally from then on.
+A review must never turn an unverified statement into a fact. A false "confirmed" is worse than silence, because it closes the question for everyone who reads it later. This holds for the author's description, replies and code comments, for another bot's approval, and for the reviewer's own findings.
 
-## 9. Ask first whether this is the right change
+List the checkable claims before reading the diff, then open the place each one points to: "mirrors the existing X" means reading X, "tested" means naming the assertion, "nothing calls this" means searching for dynamic lookups. Record each as held, disproved or unverifiable, and cite only a path and line that was opened. Before posting a finding, look for the cheapest check that would disprove it. A claim about why something breaks cannot be settled by reading, which shows that a mechanism is possible and not that it is the one at work. It needs a reproduction that fails before the fix and passes after.
 
-Before the line-by-line read, and only when the diff adds a table, an abstraction, a second source of truth, a check at a single layer or two changes at once, ask whether the change has the right shape. State the problem, the chosen shape and the one realistic alternative. Call the approach wrong only with two addresses: the chosen shape, and the owner or pattern it should have used. Without both it is acceptable, which earns one line naming the alternative. A wrong approach holds the pull request and parks every comment below must fix until the shape is settled, because line comments on a wrong shape only get it built neatly.
+The review job executes nothing, so every "run it" ends one of two ways: CI ran the test at this head and the review cites it, or the finding becomes a question that names the exact command. Record what each finding rests on: the diff, repository code that was opened, a library's behaviour or product intent. The job can verify neither of the last two, so they post as questions for the author and never block.
 
-## 10. Route mechanical checks to specialists and never wait for them
+*Check: for each "confirmed" or "fixed" in a review, what was opened or what ran?*
 
-Route style, query and domain checks in code by path to the project's specialist review skills. Start them together before reading the diff, each with only the skill name, the bundle path and a budget, and carry on. De-duplicate what they return and write it in the reviewer's voice. Tag each finding with the pass that produced it, so routing is judged on what each pass posts. A specialist that has not returned when the reviewer's own work is done is named as missing, which withholds the approval and never the comments.
+## 6. Look where the author could not see
 
-## 11. Make each grade mean one thing
+The author has read the diff and the linters have run, so a review that restates the diff adds nothing. The value is in what the diff cannot show.
 
-Use three grades, of which only the first withholds an approval. **Must fix** is a defect this diff introduces, with its failure case written as "given this input or state, this wrong result" and a trigger that occurs in production. **Before merge** is a fix that gets dearer once merged, because callers, stored rows or agents start to depend on the current shape. **Optional** is everything else, and a tie goes to the lower grade. The poster demotes a must fix that has no failure case, whose trigger is a failing test or lint, or that sits in a test file.
+- **Is it the right change?** Ask before reading lines when the diff adds a table, an abstraction, a second source of truth, a check at a single layer or two changes at once. Name the one realistic alternative. Call the approach wrong only with two addresses, the chosen shape and the owner or pattern it should have used. Then hold and park the line comments, because comments on a wrong shape only get it built neatly.
+- **Readers outside the diff.** Open the callers of each changed symbol. Have code list the changed files that other code reads, such as schemas, models and shared packages, so none is skipped.
+- **Proof that it works.** Name the test that would fail if the change were reverted. For a bug fix, name a test on the symptom the reporter saw, because a test on the shape of the fix passes while the bug remains. Green CI proves little for work that is asynchronous, crosses processes or sits behind a flag.
+- **The missing case.** Compare what the ticket asked for with the branches the diff handles.
+- **New statements of fact.** Check every sentence the diff adds to documentation or agent guidance, because agents follow a false one literally from then on.
 
-Two grades follow from a rule. A bug fix that adds a standing cost, such as latency or an extra round trip, is a must fix until a test or a before-and-after capture shows the symptom gone, because a fix that does nothing is then a net loss. A broken written rule takes its grade from the rule's own reason: must fix when the reason names a production consequence, before merge when it concerns upkeep.
+Hand the mechanical checks to what already does them. Linters report their own findings, and generated files are reviewed at their source. Route the project's specialist review skills in code by path and start them together, each with a small brief and a budget.
 
-Record what each finding rests on: the diff, repository code the reviewer opened, a library's behaviour or product intent. The poster posts the last two as questions for the author, graded optional whatever the model graded, because the job can verify neither.
+*Check: would the author have learnt this from rereading their own diff?*
 
-Leave out what costs the author more attention than it returns: a problem that predates the diff, anything a linter or type checker reports, a line the diff did not touch, a behaviour change the ticket and tests agree on, and style that no written rule names.
+## 7. Take the standards from the team's record
 
-## 12. Use the pull request as the memory
+A finding carries weight when the team has already decided that it matters. The model's own taste carries none, and authors learn to dismiss it. So what the reviewer enforces, and how it speaks, comes from the project:
 
-Thread state is the ledger between runs, so read every reviewer's threads before the diff. Leave a resolved thread alone, restate an open one in the summary without a new comment, and check an outdated one again at head. Verify each open finding from another reviewer at head: one that still holds is the reviewer's own must fix, and an author's reply that says it is fixed is a claim to check.
+- the rules written down for each changed path, read at their base version when the pull request edits them
+- the comments its most trusted reviewer has left, for the voice and for the few questions that reviewer asks first
+- the approvals that later proved wrong, for the risk classes in principle 3
 
-On a re-review, compare the head with the last reviewed commit first. A forced run with no new commit and no new reply has nothing to review. Otherwise take findings and the listed checks from the diff since then, give the specialists the same range, and let risk and holds still cover the whole pull request. Answer each earlier finding as fixed, not fixed or fixed another way, and accept pushback that gives a reason unless new evidence appears. A finding anyone has already posted counts towards the verdict and is not posted again. Reply on a thread only with new evidence that the defect remains.
+A broken written rule takes its grade from the rule's own reason: must fix when the reason names a production consequence, before merge when it concerns upkeep. Style that no written rule names is a preference, which earns one labelled line or nothing.
 
-## 13. Write like the team's best reviewer
+*Check: for each kind of finding the reviewer posts, where did the team write it down or say it?*
 
-Collect real comments from the reviewer the team trusts most and model the voice on them. Take from the same comments the few questions that reviewer asks first, such as whether this is one pull request or three and whether the framework already does this, and ask each only when the diff contains what it inspects.
+## 8. Spend the author's attention as if it were scarce
 
-The default is brief: one line that names what breaks or asks the question, then one sentence with the change or the check. Soften a comment by asking, never by adding praise, and state a real defect plainly with its failing case. The poster writes the grade as a lead-in (Must fix, Before merge, Optional, or Check with the author for a finding that rests on a library or on intent), so the text starts at the finding. Keep the first three optional comments inline and fold the rest into the review body.
+A bot's comment costs nothing to write and something to read. One trivial or repeated comment teaches the author to skim the rest, the real defect included. An author's agent goes further and builds whatever is posted. So every comment has to be worth acting on, and its stakes have to be readable before its text.
 
-Write the longer structured comment only when the change touches money, access, a migration, a deletion or a very large diff, or when a claim was disproved. It gives the verdict, the claims checked, then must fix, the lower grades and questions.
+Use three grades with one meaning each. **Must fix** is a defect this diff introduces, with its failure case written as "given this input or state, this wrong result" and a trigger that occurs in production. **Before merge** is a fix that gets dearer once merged, because callers, stored rows or agents start to depend on the current shape. **Optional** is everything else, and a tie goes to the lower grade. The poster demotes a must fix that has no failure case, whose trigger is a failing test or lint, or that sits in a test file. A bug fix that adds a standing cost, such as latency or an extra round trip, is a must fix until a test or a before-and-after capture shows the symptom gone, because a fix that does nothing is then a net loss.
 
-## 14. Measure against the code
+Leave out what returns less than it costs: a problem that predates the diff, anything a linter or type checker reports, a line the diff did not touch, and a behaviour change the ticket and tests agree on.
 
-Author replies measure nothing, because an agent answering a reviewer complies by default. Sample posted findings together with the commit each one reviewed, and give them to a fresh verifier that assumes the reviewer was wrong and marks a finding true only with a concrete trigger at that commit. Track false findings per grade and must fixes that deserved a lower grade. Keep the labelled sample and replay a change to the grading rules against it before shipping.
+Write briefly: one line that names what breaks or asks the question, then one sentence with the change or the check. Soften by asking, never by adding praise, and state a real defect plainly. The poster writes the grade as a lead-in so the stakes come first, keeps the first three optional comments inline and folds the rest. A longer structured comment is for a change that touches money, access, a migration, a deletion or a very large diff, or for a disproved claim.
 
-Judge a change to a prompt by replaying a finding the reviewer missed, several times, on the commit where it is true and on the commit where it is fixed, since one run shows nothing. Look at which files each run opened, and move a rule into the main skill when no run opens the file that holds it. Record what each run cost.
+*Check: if the author read only the must fixes, would each one be worth stopping the merge for?*
 
-## 15. Widen authority in steps and let each rule carry its reason
+## 9. Keep the memory on the pull request
 
-Start with a dry run that prints what would be posted, then serve pull requests that opt in by label or author, and widen from there as the measured error rate falls. Add a rule after a real miss, write that miss into the rule so a later editor can tell whether it still applies, and test the rules that live in code.
+Each run starts knowing nothing. A reviewer that forgets repeats itself and reopens what was settled, which is the fastest way to be muted. The pull request is the only memory that survives, so read it first and add to it sparingly.
+
+Give the model the whole record in one file built by code: the description, checks, every review, every thread with its resolution state, the diff with its line numbers printed, and the diff since the last review. Thread state is the ledger. Leave a resolved thread alone, restate an open one in the summary without a new comment, and check an outdated one again at head. Verify each open finding from another reviewer: one that still holds counts as the reviewer's own must fix without being posted again, and an author's reply that says it is fixed is a claim to check.
+
+A re-review answers "is it fixed?" and not "what do you think now?". Compare the head with the last reviewed commit first. Take findings from the diff since then, answer each earlier finding as fixed, not fixed or fixed another way, and accept pushback that gives a reason unless new evidence appears. Reply on a thread only with new evidence that the defect remains. Risk and holds still cover the whole pull request.
+
+*Check: after a second run on the same pull request, is anything said twice?*
+
+## 10. Finish every review, once, in sight
+
+A review that never arrives helps nobody, and a second review of the same head costs money and attention. Every run should end in something the author can see, and a run that cannot finish well should finish partly.
+
+Decide whether to run before spending anything: the pull request is open, out of draft and eligible by label or author, and this head has no finished outcome recorded on the host. A newer push cancels the run, a push that only merges the base branch needs no model, and every run has a time limit. When other automated reviewers run first, let them finish up to a deadline a person can cut short, so their findings arrive as input and not as duplicates.
+
+Wait for nothing inside a run. A check that has not returned when the reviewer's own work is done is named as missing, which withholds the approval and never the comments. A comment whose line cannot be placed goes into the review body. End with one of four verdicts: approve, hold, no change or blocked. No change means everything worth saying is already on the pull request, and it can withdraw an approval but not grant one. Blocked means a retry could do better. It is left unrecorded so the next event retries it, and it is the choice when in doubt, since a wasted run costs less than a review that never happens.
+
+Show on the pull request that a review is running and when it ended. Print one line per run with the outcome, the cost and every reason an approval was withheld, so silence always has an explanation.
+
+*Check: for each way a run can end, including a timeout and a denied tool, what does the author see?*
+
+## 11. Trust what is measured, and widen it in steps
+
+The obvious signals mislead. Authors and their agents accept findings by default, so acceptance says nothing about whether a finding was true. A prompt gives different answers on different runs, so one good run says nothing either.
+
+Measure against the code. Sample posted findings with the commit each one reviewed, and give them to a fresh verifier that assumes the reviewer was wrong and marks a finding true only with a concrete trigger at that commit. Track false findings per grade and must fixes that deserved a lower grade. Keep the labelled sample and replay a change to the grading rules against it. Judge a change to a prompt by replaying a finding the reviewer missed, several times, on the commit where it is true and on the commit where it is fixed. Look at which files each run opened, and move a rule into the main skill when no run opens the file that holds it.
+
+Start with a dry run that prints what would be posted, then serve pull requests that opt in by label or author, and widen as the measured error rate falls. Add a rule after a real miss and write that miss into the rule, so a later editor can tell whether it still applies. Test the rules that live in code.
+
+*Check: what is the false-finding rate for each grade, and when was it last measured?*
