@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review automation"
+  short_description: "Build an agent reviewer whose approvals hold up"
+  default_prompt: "Use $review-automation to design an unattended pull request reviewer for this repository, starting in dry run."
